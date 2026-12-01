@@ -44,6 +44,17 @@
 // since a real backlog (as opposed to the single-digit counts seen so
 // far) would otherwise make the Front comment unreasonably long.
 //
+// MFG/EXP dates in-line (added 2026-12-01, Arielle's ask via Front
+// cnv_186hmlg4): she wanted Datex's manufacture/expiration date for each
+// lot visible in the Front post itself instead of having to look each one
+// up in Datex by hand. No new query needed — motherduck-exp-check.cjs
+// already selects and returns manufactureDate/expirationDate on every lot
+// object (the EXP-vs-shelf-life math needs them anyway); this just prints
+// them. These are DATE columns with no time component, so unlike
+// createdAt there's no Central-timezone conversion to do — formatDate()
+// below renders the calendar date as DuckDB sent it, pinned to UTC so a
+// server-timezone quirk can't shift it a day either way.
+//
 // Message format confirmed with Dan (his own drafted example, matched as
 // closely as the owner-level scope allows — his example named a specific
 // project, "Bernatello's - Wisconsin Rapids", from back when this was
@@ -150,6 +161,18 @@ function formatCentralDateTime(iso) {
   })
 }
 
+// Plain calendar date (MFG/EXP) — mirrors fmtDate in ExpCheckTab.jsx.
+// Unlike createdAt these are DATE columns with no time component, so
+// there's no Central-timezone conversion to make; pinned to UTC only so
+// a server-runtime timezone can't shift the date by a day in either
+// direction.
+function formatDate(d) {
+  if (!d) return 'unknown'
+  const dt = new Date(d)
+  if (Number.isNaN(dt.getTime())) return 'unknown'
+  return dt.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'numeric', day: 'numeric', year: 'numeric' })
+}
+
 // createdBy comes through as-is from Datex (domain login, email, or
 // "SmartUp API") — same stripping ExpCheckTab.jsx's fmtCreatedBy does,
 // just the FOOTPRINT\ prefix, nothing else normalized.
@@ -190,11 +213,13 @@ function summarize(lots) {
   return { summary, julianSummary }
 }
 
-// Renders one lot's detail line: lot code, material, who created it, and
-// when (Central) — this is the line Dean actually needs to go find the
-// right dock/window camera clip.
+// Renders one lot's detail line: lot code, material, MFG/EXP date (added
+// 2026-12-01, Arielle's ask — see file header), who created it, and when
+// (Central) — this is the line Dean actually needs to go find the right
+// dock/window camera clip, now with the dates Arielle needed without a
+// separate Datex lookup.
 function lotLine(l) {
-  return `  • ${l.lotCode} (${l.materialCode}) — created by ${formatCreatedBy(l.createdBy)} at ${formatCentralDateTime(l.createdAt)}`
+  return `  • ${l.lotCode} (${l.materialCode}) — MFG ${formatDate(l.manufactureDate)} · EXP ${formatDate(l.expirationDate)} — created by ${formatCreatedBy(l.createdBy)} at ${formatCentralDateTime(l.createdAt)}`
 }
 
 function itemizedLines(lots) {
