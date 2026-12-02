@@ -91,6 +91,25 @@
 // have NOT been diffed byte-for-byte against the originals. Watch
 // agent_field_accuracy / CSR corrections and ai_appt_intake_log closely for
 // a few days to confirm behavior matches pre-incident.
+//
+// FIXED 2026-12-02 (Dan's live report -- "confidence too low" on nearly
+// every mention starting 2026-12-01) -- fetchLatestInboundMessage() read the
+// message body as `full?.content || full?.text`, but the Front MCP
+// read_message tool returns the message text in a `body` field (confirmed
+// live against msg_2s3w4afo via the Front connector: `content`/`text` are
+// both undefined on its response). Every inbound email was therefore
+// extracted with an empty body, so the model had only the subject line to
+// go on -- confidence cratered (ai_appt_intake_log daily avg confidence:
+// ~0.78-0.85 through 2026-11-30, then 0.376 on 12/01 and 0.386 on 12/02,
+// skip rate up from ~15% to ~72%). Unclear whether Front's MCP response
+// shape changed recently or this was always wrong; either way, `body` is
+// now read first, with the old field names kept as a fallback.
+//
+// NOTE 2026-12-02 -- this file WAS tracked in this repo all along (the
+// "never committed to GitHub" claim above, from the 2026-11-10 incident
+// note, was stale/incorrect) -- GitHub's copy had just drifted out of sync
+// with the live Supabase function since whenever it was last pushed here.
+// This push brings GitHub back in line with what's live.
 import {
   applySenderCarrierDefault,
   applySenderDockDoorDefault,
@@ -260,7 +279,7 @@ const env = (k: string) => Deno.env.get(k) || ''
 const SUPABASE_URL = env('SUPABASE_URL')
 const SUPABASE_KEY = env('SUPABASE_SERVICE_ROLE_KEY')
 const ANTHROPIC_API_KEY = env('ANTHROPIC_API_KEY')
-const CLAUDE_MODEL = 'claude-sonnet-4-5'
+const CLAUDE_MODEL = 'claude-sonnet-5-5'
 const CONFIDENCE_THRESHOLD = 0.8
 const CARRIER_MATCH_THRESHOLD = 0.8
 // ADDED 2026-11-18 (Kay's report, cnv_1cqwbes4) -- a customer requested a
@@ -1073,7 +1092,7 @@ async function fetchLatestInboundMessage(raw: string, call: (name: string, args:
   if (!inbound) throw new Error('No inbound message found in conversation entries')
   const full = tryJson(await call('read_message', { messageId: inbound.messageId }))
   const { email: senderEmail, rawKeys: rawMessageKeys } = extractSenderEmail(full)
-  return { subject: full?.subject || '', text: stripTags(full?.content || full?.text || ''), senderEmail, rawMessageKeys }
+  return { subject: full?.subject || '', text: stripTags(full?.body || full?.content || full?.text || ''), senderEmail, rawMessageKeys }
 }
 
 function formatConfirmation(warehouse: string, extracted: any, carrierResolution: CarrierResolution, ownerResolution: OwnerResolution, projectDockDoorFill: ProjectDockDoorFill | undefined, notesValue: string | null, senderFillNotes: string[] = [], autoPushNote: string | null = null, actuallyAutoPushed: boolean = !!autoPushNote) {
@@ -1393,7 +1412,7 @@ async function runSchedulingAgentMention(conversationId: string, commentId: stri
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: submissionIdForPush, source: 'palermo_auto', send_email: true }),
         })
-        autoPushNote = `\u{1F501} Auto-scheduled with NO CSR review -- not today's appointment. Pushing to Datex and sending the carrier confirmation automatically.`
+        autoPushNote = `🔁 Auto-scheduled with NO CSR review -- not today's appointment. Pushing to Datex and sending the carrier confirmation automatically.`
         await logIntakeAttempt({ conversationId, inboxId, warehouse, outcome: 'palermo_auto_push_triggered', routing, submissionId: submissionIdForPush })
       } catch (e) {
         console.error('[scheduling-agent] palermo auto-push trigger failed (non-fatal, falling back to CSR review)', (e as Error).message)
