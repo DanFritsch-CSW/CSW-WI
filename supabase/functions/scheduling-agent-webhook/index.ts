@@ -120,6 +120,26 @@
 // this does not touch the extraction prompt or the pastDate/farFutureDate
 // safety nets, it only nudges confidence up post-hoc when sender history
 // for every blank field is >=90% consistent over >=5 prior emails.
+//
+// CHANGED 2026-12-02 (Dan's explicit direction, same conversation) -- the
+// confidence gate in runSchedulingAgentMention no longer blocks WRITING a
+// submission at all. It used to: below CONFIDENCE_THRESHOLD, nothing was
+// written and the CSR had to type the whole appointment from scratch, even
+// when type/date/PO were extracted correctly and only Owner/Carrier/
+// Project/Dock Door were uncertain. Since every non-Palermo-auto-push
+// submission already requires a CSR to review and approve before it
+// touches Datex, withholding the row bought no safety -- it only forced
+// needless re-entry. Now a submission is written whenever the extraction
+// has SOMETHING usable (isUsableSingleOrContainer) and the resolved date
+// isn't known-implausible (still hard-blocked -- see pastDate/
+// farFutureDate above, genuinely different from mere uncertainty). Below-
+// threshold confidence instead adds an explicit "double-check everything"
+// warning line to the confirmation comment (see lowConfidenceScore in
+// formatConfirmation) rather than withholding the row. Side effect worth
+// watching: Palermo's detection runs AFTER this gate and never depended on
+// this confidence value, so a low-scoring Sam Rohde/Daren Peet email that
+// used to be blocked here before ever reaching Palermo-specific detection
+// can now reach it -- Palermo's auto-push volume may tick up as a result.
 import {
   applySenderCarrierDefault,
   applySenderDockDoorDefault,
@@ -1125,7 +1145,7 @@ async function fetchLatestInboundMessage(raw: string, call: (name: string, args:
   return { subject: full?.subject || '', text: stripTags(full?.body || full?.content || full?.text || ''), senderEmail, rawMessageKeys }
 }
 
-function formatConfirmation(warehouse: string, extracted: any, carrierResolution: CarrierResolution, ownerResolution: OwnerResolution, projectDockDoorFill: ProjectDockDoorFill | undefined, notesValue: string | null, senderFillNotes: string[] = [], autoPushNote: string | null = null, actuallyAutoPushed: boolean = !!autoPushNote) {
+function formatConfirmation(warehouse: string, extracted: any, carrierResolution: CarrierResolution, ownerResolution: OwnerResolution, projectDockDoorFill: ProjectDockDoorFill | undefined, notesValue: string | null, senderFillNotes: string[] = [], autoPushNote: string | null = null, actuallyAutoPushed: boolean = !!autoPushNote, lowConfidenceScore: number | null = null) {
   const poList = extracted.appointments.map((a: any) => a.poNumber).filter(Boolean).join(', ')
   const carrierLine = carrierResolution.matched
     ? `- Carrier: ${carrierResolution.name}`
@@ -1143,6 +1163,14 @@ function formatConfirmation(warehouse: string, extracted: any, carrierResolution
     `- Notes: ${notesValue || ''}`,
   ]
   const flagLines: string[] = []
+  // ADDED 2026-12-02 -- see the CHANGED note in runSchedulingAgentMention:
+  // a submission below CONFIDENCE_THRESHOLD now gets written instead of
+  // withheld, so this is the one place that difference is surfaced to the
+  // CSR -- extra scrutiny on every field, not just the ones already flagged
+  // below for an unmatched carrier/owner or an unfilled project/dock door.
+  if (lowConfidenceScore != null) {
+    flagLines.push(`⚠️ Lower overall extraction confidence (${lowConfidenceScore.toFixed(2)}) -- double-check every field above against the original email before approving.`)
+  }
   if (!carrierResolution.matched && carrierResolution.attempted) {
     const guess = carrierResolution.bestGuess
     flagLines.push(
@@ -1251,11 +1279,44 @@ async function runSchedulingAgentMention(conversationId: string, commentId: stri
       }
     }
 
-    if (confidence < CONFIDENCE_THRESHOLD || !isUsableSingleOrContainer(extracted)) {
-      await logIntakeAttempt({ conversationId, inboxId, warehouse, outcome: 'skipped_low_confidence', routing, extractedFields: { ...extracted, senderEmail, correctionHints, ...(senderEmail ? {} : { rawMessageKeys }) }, confidence })
-      await withMcp((c) => c('add_comment', { conversationId, body: `Scheduling agent: confidence too low to auto-fill (${confidence.toFixed(2)}). Left for manual entry.` }))
-      return { ok: false, skipped: true, reason: 'low confidence', extracted }
+    // CHANGED 2026-12-02 (Dan's explicit direction, same day as the boost
+    // above) -- this gate used to block writing ANY submission row whenever
+    // confidence sat below CONFIDENCE_THRESHOLD, which forced a CSR to type
+    // the whole appointment from scratch even when the extraction nailed
+    // type/date/PO and was only unsure about Owner/Carrier/Project/Dock
+    // Door. That bought no safety: every non-Palermo-auto-push submission
+    // already requires a CSR to review and click Approve & Push regardless
+    // of confidence, so a low-confidence pre-fill costs nothing and saves
+    // real re-typing -- "some info is better than none" was simply correct.
+    // Confidence is no longer a reason to withhold the row. The only two
+    // reasons left to write nothing: the extraction genuinely has nothing
+    // usable (no type, or no appointment with a PO or date), or a resolved
+    // date is known-implausible (past, or >FAR_FUTURE_DAYS out) -- both are
+    // "this is probably wrong," not "this might be wrong," so both still
+    // block the write outright. A useful side effect: this also means a
+    // Sam Rohde/Daren Peet email that the GENERIC extraction scores low on
+    // (a plausible outcome given how terse/non-standard that format is) no
+    // longer gets blocked before ever reaching the Palermo-specific
+    // detection below, which never depended on this confidence value in
+    // the first place -- worth watching agent_field_accuracy / Palermo's
+    // digest for whether auto-push volume ticks up as a result.
+    const dateImplausible = !!pastDate || !!farFutureDate
+    if (dateImplausible || !isUsableSingleOrContainer(extracted)) {
+      const outcome = dateImplausible ? 'skipped_implausible_date' : 'skipped_unusable'
+      const body = dateImplausible
+        ? `Scheduling agent: resolved date (${pastDate || farFutureDate}) looks wrong -- left for manual entry so a CSR can confirm the real date.`
+        : `Scheduling agent: couldn't extract enough to pre-fill (no appointment type, or no PO/date for an appointment). Left for manual entry.`
+      await logIntakeAttempt({ conversationId, inboxId, warehouse, outcome, routing, extractedFields: { ...extracted, senderEmail, correctionHints, ...(senderEmail ? {} : { rawMessageKeys }) }, confidence })
+      await withMcp((c) => c('add_comment', { conversationId, body }))
+      return { ok: false, skipped: true, reason: dateImplausible ? 'implausible date' : 'unusable', extracted }
     }
+    // Still used, now purely informational: below CONFIDENCE_THRESHOLD, the
+    // confirmation comment gets an explicit "double-check everything"
+    // warning line instead of silently looking as trustworthy as a
+    // high-confidence submission. The SENDER_HINT_BOOST_* logic above still
+    // matters here -- it's what keeps a well-understood sender's terse
+    // email from carrying this warning unnecessarily.
+    const lowConfidence = confidence < CONFIDENCE_THRESHOLD
 
     const ownerAliases = await fetchOwnerAliases()
     const ownerList = await fetchOwnerList()
@@ -1469,7 +1530,7 @@ async function runSchedulingAgentMention(conversationId: string, commentId: stri
 
     await logIntakeAttempt({ conversationId, inboxId, warehouse, outcome: 'submitted', routing, extractedFields: { ...extracted, carrierResolution, ownerResolution, senderDefaults, ownerFilledFromSender, learnedOwner: learnedPred, llmOwnerBeforeDefault: ownerDefaultResult.llmOwner, carrierFilledFromSender, dockDoorFilledFromSender, datexLookup: datexLog, projectDockDoorFill, frontCustomNote, palermoOverrideApplied: isPalermo, palermoAutoPush, senderEmail, correctionHints, ...(senderEmail ? {} : { rawMessageKeys }) }, confidence, submissionId: submissionIdForPush || ((writeResult as any).submissionIds || [])[0] })
 
-    await withMcp((c) => c('add_comment', { conversationId, body: formatConfirmation(warehouse!, effectiveExtracted, carrierResolution, ownerResolutionForComment, projectDockDoorFill, notesValue, senderFillNotes, autoPushNote, palermoAutoPush) }))
+    await withMcp((c) => c('add_comment', { conversationId, body: formatConfirmation(warehouse!, effectiveExtracted, carrierResolution, ownerResolutionForComment, projectDockDoorFill, notesValue, senderFillNotes, autoPushNote, palermoAutoPush, lowConfidence ? confidence : null) }))
 
     return { ok: true, routing, confidence, warehouse, carrierMatched: carrierResolution.matched, palermoAutoPush }
   } catch (e) {
