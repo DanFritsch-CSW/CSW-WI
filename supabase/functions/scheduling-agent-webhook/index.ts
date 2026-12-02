@@ -110,6 +110,16 @@
 // note, was stale/incorrect) -- GitHub's copy had just drifted out of sync
 // with the live Supabase function since whenever it was last pushed here.
 // This push brings GitHub back in line with what's live.
+//
+// ADDED 2026-12-02 (Dan's ask, after the body-read fix above) -- loosened
+// the effective confidence threshold for a narrow case: a terse but fully
+// legible email (real date/time/PO) where the ONLY reason confidence sits
+// below 0.8 is that owner/project/carrier/dock door were filled from this
+// sender's historical pattern rather than stated in the email. See
+// SENDER_HINT_BOOST_* below and its use in runSchedulingAgentMention --
+// this does not touch the extraction prompt or the pastDate/farFutureDate
+// safety nets, it only nudges confidence up post-hoc when sender history
+// for every blank field is >=90% consistent over >=5 prior emails.
 import {
   applySenderCarrierDefault,
   applySenderDockDoorDefault,
@@ -316,6 +326,26 @@ const MIN_HINT_REPEAT_COUNT = 2
 const MIN_HINT_MAJORITY_SHARE = 0.6
 const HINT_FIELDS = ['owner', 'project', 'carrier', 'dock_door'] as const
 const HINT_FIELD_LABELS: Record<string, string> = { owner: 'Owner', project: 'Project', carrier: 'Carrier', dock_door: 'Dock Door' }
+const HINT_TO_EXTRACTED_FIELD: Record<typeof HINT_FIELDS[number], 'owner' | 'project' | 'carrier' | 'dockDoor'> = { owner: 'owner', project: 'project', carrier: 'carrier', dock_door: 'dockDoor' }
+
+// ADDED 2026-12-02 (Dan's ask, after the body-read fix above) -- the
+// extraction prompt already tells the model to keep confidence below
+// CONFIDENCE_THRESHOLD when owner/project/carrier/dock door are filled
+// from sender-history correctionHints rather than stated in the email
+// (see buildHintSection) -- that's deliberate, a learned pattern is
+// weaker evidence than the email itself. But in practice this means a
+// perfectly good terse pickup email (date/time/PO all correct) sits in
+// manual review right alongside a genuinely ambiguous one, because both
+// land in the same 0.5-0.79 band. These constants let a moderate-
+// confidence extraction cross the line WITHOUT touching the prompt or
+// the pastDate/farFutureDate safety nets below, when sender-history is
+// unusually strong: every field the email left blank has a >=90%
+// consistent match over >=5 prior emails from that exact sender address.
+const SENDER_HINT_BOOST_MIN_SHARE = 0.9
+const SENDER_HINT_BOOST_MIN_SAMPLES = 5
+const SENDER_HINT_BOOST_MIN_BASE_CONFIDENCE = 0.55
+const SENDER_HINT_BOOST_AMOUNT = 0.15
+const SENDER_HINT_BOOST_CAP = 0.95
 
 const INBOX_WAREHOUSE_MAP: Record<string, string> = {
   inb_aut78: 'CSW-Franksville',
@@ -1202,6 +1232,23 @@ async function runSchedulingAgentMention(conversationId: string, commentId: stri
     if (farFutureDate) {
       confidence = 0
       extracted.reasoning = `${extracted.reasoning || ''} [safety net: resolved date ${farFutureDate} is more than ${FAR_FUTURE_DAYS} days out -- forced to low confidence]`.trim()
+    }
+
+    // ADDED 2026-12-02 (Dan's ask) -- see SENDER_HINT_BOOST_* comment above.
+    // Only applies when neither safety net above fired, and only raises
+    // confidence for fields the email itself left blank -- never touches a
+    // field the model actually extracted from the email text.
+    if (!pastDate && !farFutureDate && confidence >= SENDER_HINT_BOOST_MIN_BASE_CONFIDENCE && confidence < CONFIDENCE_THRESHOLD) {
+      const blankHintFields = HINT_FIELDS.filter((f) => !(extracted as any)[HINT_TO_EXTRACTED_FIELD[f]])
+      const allBlankFieldsStrong = blankHintFields.length > 0 && blankHintFields.every((f) => {
+        const h = correctionHints[f]
+        return !!h && h.total >= SENDER_HINT_BOOST_MIN_SAMPLES && (h.count / h.total) >= SENDER_HINT_BOOST_MIN_SHARE
+      })
+      if (allBlankFieldsStrong) {
+        const boosted = Math.min(SENDER_HINT_BOOST_CAP, confidence + SENDER_HINT_BOOST_AMOUNT)
+        extracted.reasoning = `${extracted.reasoning || ''} [sender-hint boost: ${confidence.toFixed(2)} -> ${boosted.toFixed(2)} -- every field the email left blank (${blankHintFields.map((f) => HINT_FIELD_LABELS[f]).join(', ')}) matches this sender's history at >=90% over >=5 emails]`.trim()
+        confidence = boosted
+      }
     }
 
     if (confidence < CONFIDENCE_THRESHOLD || !isUsableSingleOrContainer(extracted)) {
