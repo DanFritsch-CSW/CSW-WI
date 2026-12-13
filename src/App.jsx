@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import TopNav from './components/TopNav.jsx'
 import PalermosPasswordGate from './components/PalermosPasswordGate.jsx'
 import ManagerPasswordGate from './components/ManagerPasswordGate.jsx'
-import HrPasswordGate from './components/HrPasswordGate.jsx'
 
 // Build-time mode flag. Set via Netlify env var VITE_APP_MODE.
 //   undefined / 'csw' → full CSW internal app (default)
@@ -32,9 +31,7 @@ const Analytics          = lazy(() => import('./pages/Analytics.jsx'))
 const Settings           = lazy(() => import('./pages/Settings.jsx'))
 const PalermosStandalone = lazy(() => import('./pages/PalermosStandalone.jsx'))
 const DvrTracker         = lazy(() => import('./pages/DvrTracker.jsx'))
-const Takt               = lazy(() => import('./pages/Takt.jsx'))
 const Manager            = lazy(() => import('./pages/Manager.jsx'))
-const Hr                 = lazy(() => import('./pages/Hr.jsx'))
 const SchedulingTab      = lazy(() => import('./pages/SchedulingTab.jsx'))
 const SchedulingDashboard = lazy(() => import('./pages/scheduling/SchedulingDashboard.jsx'))
 const PluginView         = lazy(() => import('./pages/scheduling/PluginView.jsx'))
@@ -111,9 +108,7 @@ function AppShell() {
             <Route path="/analytics"            element={<Analytics />}         />
             <Route path="/settings"             element={<Settings />}          />
             <Route path="/dvr"                  element={<DvrTracker />}        />
-            <Route path="/takt"                 element={<Takt />}              />
             <Route path="/manager"              element={<ManagerPasswordGate><Manager /></ManagerPasswordGate>} />
-            <Route path="/hr"                   element={<HrPasswordGate><Hr /></HrPasswordGate>} />
             <Route path="/scheduling"            element={<SchedulingTab />}     />
             <Route path="/scheduling/dashboard"  element={<SchedulingDashboard />} />
             <Route path="/scheduling/plugin"     element={<PluginView />}        />

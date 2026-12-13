@@ -468,37 +468,11 @@
   external_node_modules = ["duckdb"]
   included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
 
-# Takt tab (top-level, ungated) -- added 2026-08-02. Sibling to
+# Takt daily metrics (used by the Customers scorecard) -- added 2026-08-02. Sibling to
 # motherduck-takt.cjs (Manager tab's quarterly metric) -- same source
 # table/formula, single-day + per-employee grain instead of quarterly.
 # See the function's own header for the full data-lag caveat.
 [functions."motherduck-takt-daily"]
-  timeout = 26
-  external_node_modules = ["duckdb"]
-  included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
-
-# Takt tab Notify digests -- added 2026-08-02, later same day. Backs 6
-# rows in prepick_notify_settings (dashboard_type='takt'): one per
-# facility plus facility='all' for a senior-leadership rollup. Content
-# date was originally a fixed "day before the send" offset; FIXED
-# 2026-08-06 after that broke (actual data lag on
-# gold.takt_productivity_v2_agg drifted past 1 day within 4 days of
-# shipping) -- now resolved live via motherduck-takt-latest-date.cjs
-# (MAX(shift_start_date), one shared date across the whole send). See
-# lib/takt-digest-shared.cjs header for the full story. Same
-# schedule/manual-test split as every other digest in this app.
-[functions."takt-digest-run"]
-  schedule = "*/15 * * * *"
-  timeout = 26
-
-[functions."takt-digest-test"]
-  timeout = 26
-
-# Takt digest shared content-date lookup -- added 2026-08-06 (see the
-# Takt digest comment above). Single lightweight query, no schedule (only
-# called internally by takt-digest-run.cjs/takt-digest-test.cjs via
-# SITE_URL, never hit directly by the frontend).
-[functions."motherduck-takt-latest-date"]
   timeout = 26
   external_node_modules = ["duckdb"]
   included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
@@ -686,37 +660,6 @@
 # lib/exp-check-digest-shared.cjs's header for why this split exists).
 [functions."exp-check-digest-test"]
   timeout = 26
-
-# Attendance Points HR automation -- added 2026-08-02. Watches B2E's own
-# rolling points balance (silver.b2e_slv_pointsbalance) for new 6/8/10
-# threshold crossings and posts a disciplinary-action summary to a
-# per-facility Front thread (attendance_points_notify_settings). Seeded
-# active=false for all 5 facilities pending: (1) Front conversation IDs,
-# (2) Data Platform putting the B2E points SFTP sync on a recurring
-# schedule (single historical load as of this build -- see
-# lib/attendance-points-shared.cjs header), (3) a manual validation
-# window via "Run check now (test)" before any facility flips active=true.
-[functions."motherduck-attendance-points"]
-  timeout = 26
-  external_node_modules = ["duckdb"]
-  included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
-
-[functions."attendance-points-digest-run"]
-  schedule = "30 10 * * *"
-  timeout = 26
-  external_node_modules = ["duckdb"]
-  included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
-
-# Attendance Points digest MANUAL TEST -- no schedule, so direct POST
-# works (same fix pattern as every other *-digest-test.cjs in this app).
-# Requires {facility} in the POST body. Note: unlike other "test" buttons
-# in this app, this one is NOT a dry run -- it really posts to Front and
-# really logs to attendance_points_actions. That's intentional: it's how
-# Dan validates accuracy before turning a facility's cron on for real.
-[functions."attendance-points-digest-test"]
-  timeout = 26
-  external_node_modules = ["duckdb"]
-  included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
 
 # Weekly Labor Overview digest -- added 2026-08-03. CAL and KEN only
 # (dashboard_type='weekly_labor' in prepick_notify_settings, one row
