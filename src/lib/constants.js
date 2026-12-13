@@ -78,12 +78,6 @@ export const CAL2_DOCK_MAP = {
   'Karelys N. Vega-Cartagena': 'side12_shift1',
 }
 
-// Priority customers/carriers for the Pre-Picked Order Status feature
-// (Madison Daily view, added 2026-07-12). Matching orders are pinned to
-// the top of the list regardless of sort mode. Edit freely — no other
-// code changes needed to add/remove names.
-export const PRIORITY_CUSTOMERS = ['Walmart']
-
 // Facility-wide OT button (Madison, added 2026-07-16). When OT is called
 // for the day, every active-lane employee gets an extra N hours added to
 // their shift — but which side of the shift it's added to depends on the
