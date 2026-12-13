@@ -709,20 +709,6 @@ export async function fetchAllFacilitiesSettings() {
   return defaults
 }
 
-export async function upsertProjectDrops(facilityId, planDate, rows) {
-  if (!supabase) return
-  const records = rows.map(({ project_name, est_drops }) => ({
-    facility:     facilityId,
-    plan_date:    planDate,
-    project_name,
-    est_drops:    est_drops ?? 0,
-  }))
-  const { error } = await supabase
-    .from('project_drops_forecast')
-    .upsert(records, { onConflict: 'facility,plan_date,project_name' })
-  if (error) console.error('upsertProjectDrops:', error)
-}
-
 const BREAK_MULS = [0.83, 1.00, 0.75, 1.00, 0.50, 1.00, 0.75, 1.00]
 
 function breakAdjustedHours(rawHours) {
