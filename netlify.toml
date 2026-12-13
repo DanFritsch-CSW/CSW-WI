@@ -661,9 +661,7 @@
 # appointment list. Keyed by reportKey (today: just 'pretzilla_ken'), not
 # facility, so adding a second customer to the tab later is a new
 # reportKey + REPORT_CONFIGS entry, not a restructuring. The earlier
-# daily-discussion-email-run.cjs/-test.cjs/lib/daily-discussion-email-
-# shared.cjs files are now orphaned/unregistered (left in place, no
-# file-delete tool, same pattern as dockcounts-digest-run.cjs). See
+# daily-discussion-email files were deleted. See
 # lib/shortage-report-email-shared.cjs for the full design writeup.
 #
 # SCHEDULE REMOVED 2026-09-02, per Dan's explicit decision: "the automatic
