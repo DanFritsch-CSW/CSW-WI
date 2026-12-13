@@ -25,7 +25,6 @@ const APP_MODE = import.meta.env.VITE_APP_MODE || 'csw'
 const NO_TOPNAV_ROUTES = ['/scheduling/plugin', '/dan', '/spaceforecast']
 
 const LaborPlanning      = lazy(() => import('./pages/LaborPlanning.jsx'))
-const InventoryReport    = lazy(() => import('./pages/InventoryReport.jsx'))
 const Customers          = lazy(() => import('./pages/Customers.jsx'))
 const EmployeeOnboarding = lazy(() => import('./pages/EmployeeOnboarding.jsx'))
 const OrderCreator       = lazy(() => import('./pages/OrderCreator.jsx'))
@@ -106,7 +105,6 @@ function AppShell() {
         <Suspense fallback={<PageLoading />}>
           <Routes>
             <Route path="/"                    element={<LaborPlanning />}      />
-            <Route path="/inventory"            element={<InventoryReport />}    />
             <Route path="/customers"            element={<Customers />}         />
             <Route path="/employee-onboarding"  element={<EmployeeOnboarding />} />
             <Route path="/orders"               element={<OrderCreator />}      />
