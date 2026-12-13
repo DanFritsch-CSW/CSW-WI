@@ -19,13 +19,10 @@ const APP_MODE = import.meta.env.VITE_APP_MODE || 'csw'
 // /dan (added 2026-09-07) — Dan's private personal automations area: no
 // password gate, no TopNav, reached only by knowing the URL. First module: Madison footprint variance tracker.
 //
-// /lens (added 2026-10-08) — Customer Lens context editor + test bench. Same
-// unlisted, no-gate posture as /dan (Dan's call).
-//
 // /spaceforecast (added 2026-10-10) — per-facility space forecast + what-if
-// planner. Same unlisted, no-gate, no-TopNav posture as /dan and /lens.
+// planner. Same unlisted, no-gate, no-TopNav posture as /dan.
 // Separate from Customers > Space Planning (current footprint).
-const NO_TOPNAV_ROUTES = ['/scheduling/plugin', '/dan', '/lens', '/spaceforecast']
+const NO_TOPNAV_ROUTES = ['/scheduling/plugin', '/dan', '/spaceforecast']
 
 const LaborPlanning      = lazy(() => import('./pages/LaborPlanning.jsx'))
 const InventoryReport    = lazy(() => import('./pages/InventoryReport.jsx'))
@@ -43,7 +40,6 @@ const SchedulingTab      = lazy(() => import('./pages/SchedulingTab.jsx'))
 const SchedulingDashboard = lazy(() => import('./pages/scheduling/SchedulingDashboard.jsx'))
 const PluginView         = lazy(() => import('./pages/scheduling/PluginView.jsx'))
 const Dan                = lazy(() => import('./pages/Dan.jsx'))
-const Lens               = lazy(() => import('./pages/Lens.jsx'))
 const SpaceForecast      = lazy(() => import('./pages/SpaceForecast.jsx'))
 
 function PageLoading() {
@@ -124,7 +120,6 @@ function AppShell() {
             <Route path="/scheduling/dashboard"  element={<SchedulingDashboard />} />
             <Route path="/scheduling/plugin"     element={<PluginView />}        />
             <Route path="/dan"                   element={<Dan />}                />
-            <Route path="/lens"                  element={<Lens />}               />
             <Route path="/spaceforecast"         element={<SpaceForecast />}      />
           </Routes>
         </Suspense>
