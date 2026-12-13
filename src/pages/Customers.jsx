@@ -1,12 +1,8 @@
 import { useSearchParams } from 'react-router-dom'
-import SpacePlanningTab from '../components/customers/SpacePlanningTab.jsx'
 import OnboardingTab from '../components/customers/OnboardingTab.jsx'
-import DvrTab from '../components/customers/DvrTab.jsx'
 import FefoRotationTab from '../components/customers/FefoRotationTab.jsx'
 import ExpCheckTab from '../components/customers/ExpCheckTab.jsx'
 import CustomerShortageReportTab from '../components/customers/CustomerShortageReportTab.jsx'
-import ScorecardDraftsTab from '../components/customers/ScorecardDraftsTab.jsx'
-import PviShortageTab from '../components/customers/PviShortageTab.jsx'
 import PviShelfLife from './PviShelfLife.jsx'
 import { PALERMOS_LOGO } from '../lib/palermos-logo.js'
 
@@ -101,11 +97,6 @@ import { PALERMOS_LOGO } from '../lib/palermos-logo.js'
 // full design writeup.
 const SUB_TABS = [
   {
-    id: 'dvr',
-    label: 'LoadProof / DVRS',
-    subtitle: 'Open DVR incidents · Caledonia & Kenosha · last 30 days',
-  },
-  {
     id: 'fefo',
     label: 'FEFO Rotation',
     subtitle: 'Pre-ship FEFO rotation verification · live from Datex / Omni',
@@ -121,24 +112,9 @@ const SUB_TABS = [
     subtitle: 'Appointment-scheduled orders vs. available inventory · live from MotherDuck',
   },
   {
-    id: 'scorecard',
-    label: 'Scorecard Drafts',
-    subtitle: "Bernatello's pilot · view/edit the AI draft prompt, toggle active, run a test draft",
-  },
-  {
     id: 'pvi',
     label: 'PVI At Risk Inventory',
     subtitle: "Palermo's At Risk Inventory Manager · per-lot disposition & owner tracking",
-  },
-  {
-    id: 'space',
-    label: 'Space Planning',
-    subtitle: 'Space planning, allocations & utilization across the network',
-  },
-  {
-    id: 'pvishortage',
-    label: 'PVI Shortage Report',
-    subtitle: "Palermo's CALEDONIA finished · rebuilt off Omni, direct from MotherDuck",
   },
   {
     id: 'onboarding',
@@ -150,7 +126,7 @@ const SUB_TABS = [
 export default function Customers() {
   const [searchParams, setSearchParams] = useSearchParams()
   const rawTab = searchParams.get('tab')
-  const subTab = SUB_TABS.find(t => t.id === rawTab)?.id || 'dvr'
+  const subTab = SUB_TABS.find(t => t.id === rawTab)?.id || 'fefo'
   const activeTab = SUB_TABS.find(t => t.id === subTab)
 
   const handleTabClick = (id) => {
@@ -223,14 +199,10 @@ export default function Customers() {
 
       {/* Sub-tab content */}
       <div style={{ padding: '24px' }}>
-        {subTab === 'dvr'       && <DvrTab />}
         {subTab === 'fefo'      && <FefoRotationTab />}
         {subTab === 'expcheck'  && <ExpCheckTab />}
         {subTab === 'shortage'  && <CustomerShortageReportTab />}
-        {subTab === 'scorecard' && <ScorecardDraftsTab />}
         {subTab === 'pvi'       && <PviShelfLife />}
-        {subTab === 'space'     && <SpacePlanningTab />}
-        {subTab === 'pvishortage' && <PviShortageTab />}
         {subTab === 'onboarding'  && <OnboardingTab />}
       </div>
     </div>
