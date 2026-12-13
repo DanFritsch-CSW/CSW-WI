@@ -978,10 +978,8 @@
 
 # JDF Inbound Watch / JDF Pick Timer -- decommissioned 2026-11-10 (Dan's
 # request: stop the Front notifications entirely). Functions and netlify.toml
-# entries removed. State tables jdf_inbound_watch / jdf_pick_timer were left
-# in Supabase untouched -- drop them separately if/when wanted. See Notion
-# "JDF Watch" page and Changelog for history; code is recoverable from git
-# history (removed in the same commit as this comment).
+# entries removed; state tables jdf_inbound_watch / jdf_pick_timer dropped
+# 2026-12-12. Code is recoverable from git history.
 
 [[edge_functions]]
   path = "/*"
