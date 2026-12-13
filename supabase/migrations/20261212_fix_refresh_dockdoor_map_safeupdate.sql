@@ -1,0 +1,13 @@
+-- 2026-12-12: refresh_scheduling_project_dockdoor_map() failed on every API (RPC)
+-- call since the first scheduled run (Mon 2026-10-19) with HTTP 400
+-- "DELETE requires a WHERE clause": Supabase's API connection runs
+-- pg-safeupdate, which rejects a DELETE without WHERE. The Oct 13 seed had been
+-- run outside the API, so the map was never refreshed after that.
+-- Fix: "delete ... where true" (still a full replace). Applied via MCP as
+-- migration fix_refresh_dockdoor_map_safeupdate; this file records the one-line
+-- change. The function body is otherwise unchanged -- see
+-- netlify/functions/lib/project-dockdoor-sync-shared.cjs for its design.
+--
+-- Only the changed statement is shown; to recreate the function, copy the
+-- current definition (pg_get_functiondef) rather than this file.
+--   delete from scheduling_project_dockdoor_map where true;
