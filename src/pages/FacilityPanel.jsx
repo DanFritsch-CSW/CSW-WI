@@ -8,10 +8,6 @@ import AppointmentList from '../components/AppointmentList.jsx'
 import CustomerSnapshot from '../components/CustomerSnapshot.jsx'
 import WeeklyLaborOverview from '../components/WeeklyLaborOverview.jsx'
 import FacilityWeeklyActivity from '../components/FacilityWeeklyActivity.jsx'
-import PrePickStatus from '../components/PrePickStatus.jsx'
-import JdfPutaways from '../components/JdfPutaways.jsx'
-import DpiPickline from '../components/DpiPickline.jsx'
-import F8OpenPositions from '../components/F8OpenPositions.jsx'
 import WrCasesToPick from '../components/WrCasesToPick.jsx'
 import WrPickCheck from '../components/WrPickCheck.jsx'
 import CalPickCheck from '../components/CalPickCheck.jsx'
@@ -61,18 +57,9 @@ const WR_TABS = [
 // Caledonia-only sub-tab row (added 2026-09-29) — sits above the existing
 // All / 1-2 Side / 3.5 Side lane filter (which stays inside 'Warehouse').
 // "Pick Location Lot Check" is the PALDSD9 mirror of WR's tab of the same
-// name (see components/CalPickCheck.jsx). Daily view only, same as MAD_TABS.
+// name (see components/CalPickCheck.jsx). Daily view only.
 const CAL_TABS = [
   { id: 'warehouse', label: 'Warehouse' }, { id: 'pickcheck', label: 'Pick Location Lot Check' },
-]
-// Madison-only sub-tab row (added 2026-07-12) — sits below the global
-// Daily/Weekly toggle, same pattern as WR_TABS above. "Pre-Pick Status"
-// only makes sense in Daily view (it's tied to a specific date's outbound
-// appointments), so this row is only rendered when isDaily — see render
-// logic in the isMad branch below.
-const MAD_TABS = [
-  { id: 'ops', label: 'Daily Ops' }, { id: 'prepick', label: 'Pre-Pick Status' }, { id: 'putaways', label: 'JDF Putaways' },
-  { id: 'dpi_pickline', label: 'DPI Pickline' }, { id: 'f8_open', label: 'F8 Open Positions' },
 ]
 // Weekly tab sub-tab row (added 2026-08-03) — sits below the global
 // Daily/Weekly toggle when in Weekly view, same pattern as the other
@@ -242,7 +229,6 @@ export default function FacilityPanel({ facility, planDate, view, networkKpi, on
   const [sideTab, setSideTab] = useState('all')
   const [wrTab, setWrTab]     = useState('warehouse')
   const [calTab, setCalTab]   = useState('warehouse')
-  const [madTab, setMadTab]   = useState('ops')
   const [weeklySubTab, setWeeklySubTab] = useState('customer')
 
   const [picklineSnapshot,  setPicklineSnapshot]  = useState(null)
@@ -258,7 +244,7 @@ export default function FacilityPanel({ facility, planDate, view, networkKpi, on
   // WR's non-warehouse tabs and MAD's Pre-Pick Status tab). Gating on this
   // keeps a stale rosterBusy reading from permanently blocking date
   // navigation on those sub-views.
-  const rosterBoardVisible = isDaily && (!isWr || wrTab === 'warehouse') && !(isCal2 && calTab === 'pickcheck') && !(isMad && (madTab === 'prepick' || madTab === 'putaways' || madTab === 'dpi_pickline' || madTab === 'f8_open'))
+  const rosterBoardVisible = isDaily && (!isWr || wrTab === 'warehouse') && !(isCal2 && calTab === 'pickcheck')
 
   useEffect(() => {
     onBusyChange?.(phasesBusy || (rosterBoardVisible && rosterBusy))
@@ -1159,30 +1145,7 @@ export default function FacilityPanel({ facility, planDate, view, networkKpi, on
   )
 
   if (isMad) {
-    return (
-      <div>
-        {isDaily && (
-          <div className="cal2-tab-row">
-            {MAD_TABS.map(t => (
-              <button key={t.id} data-side={t.id}
-                className={`cal2-tab${madTab === t.id ? ' active' : ''}`}
-                onClick={() => setMadTab(t.id)}>
-                {t.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {isDaily && madTab === 'prepick'
-          ? <PrePickStatus facilityId={facility.id} planDate={planDate} />
-          : isDaily && madTab === 'putaways'
-          ? <JdfPutaways />
-          : isDaily && madTab === 'dpi_pickline'
-          ? <DpiPickline />
-          : isDaily && madTab === 'f8_open'
-          ? <F8OpenPositions />
-          : warehouseContent}
-      </div>
-    )
+    return <div>{warehouseContent}</div>
   }
 
   if (isWr) {

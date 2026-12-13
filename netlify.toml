@@ -309,25 +309,10 @@
   external_node_modules = ["duckdb"]
   included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
 
-[functions."motherduck-jdf-putaways"]
-  external_node_modules = ["duckdb"]
-  included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
-
 # DPI Putaways backend -- added 2026-08-25, sibling to motherduck-jdf-
 # putaways.cjs (F5+F8 scope instead of F8-only; see that function's own
 # header for the three scope decisions Dan confirmed before it was built).
 [functions."motherduck-dpi-putaways"]
-  external_node_modules = ["duckdb"]
-  included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
-
-# DPI Pickline backend -- added 2026-08-26, replaces the DPI Putaways tab
-# (motherduck-dpi-putaways.cjs above is left registered/unregistered from
-# the frontend but its function file and this block are untouched -- no
-# file-delete tool, same pattern as dockcounts-digest-run.cjs). Live
-# reslot check for the 34 F8E/F8F primary pick positions -- see the
-# function's own header for the full story (Datex's IsPrimaryPick flag
-# went live before any product was physically moved to match).
-[functions."motherduck-dpi-pickline"]
   external_node_modules = ["duckdb"]
   included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
 
@@ -337,27 +322,6 @@
 # plate counts, scoped to CSW-Madison. See the function's own header for
 # the query + Empty=2/1 LP=1/else=0 open-position classification.
 [functions."motherduck-f8-open-positions"]
-  external_node_modules = ["duckdb"]
-  included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
-
-# F8 Open Positions morning digest -- added 2026-09-04, same every-15-min
-# tick + configurable notify_hour/notify_minute/notify_days pattern as the
-# other Madison digests (facility='mad', dashboard_type=
-# 'f8_open_positions' in prepick_notify_settings). Content date is TODAY
-# (live snapshot, no forecast lead-time). Runs its own direct MotherDuck
-# query (self-contained port convention, same as jdf-scorecard-digest-
-# shared.cjs) so it needs duckdb like the other motherduck-*.cjs functions.
-[functions."f8-open-positions-digest-run"]
-  schedule = "*/15 * * * *"
-  timeout = 26
-  external_node_modules = ["duckdb"]
-  included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
-
-# F8 Open Positions digest MANUAL TEST -- no schedule, so direct POST
-# works (same 403-avoidance pattern as every other *-digest-test.cjs in
-# this app -- see lib/f8-open-positions-digest-shared.cjs).
-[functions."f8-open-positions-digest-test"]
-  timeout = 26
   external_node_modules = ["duckdb"]
   included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
 
@@ -384,10 +348,6 @@
   included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
 
 [functions."motherduck-wr-cases"]
-  external_node_modules = ["duckdb"]
-  included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
-
-[functions."motherduck-prepick-status"]
   external_node_modules = ["duckdb"]
   included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
 
@@ -437,16 +397,6 @@
 
 [functions."front-daily-discussion-run"]
   schedule = "0 23 * * *"
-
-[functions."prepick-digest-run"]
-  schedule = "*/15 * * * *"
-  timeout = 26
-
-# Pre-Pick Status digest MANUAL TEST -- added 2026-07-31, same reason and
-# pattern as fefo-digest-test: no schedule, so direct POST works (fixes
-# 403 on "Send test digest now" -- see lib/prepick-digest-shared.cjs).
-[functions."prepick-digest-test"]
-  timeout = 26
 
 [functions."wr-cases-digest-run"]
   schedule = "*/15 * * * *"
@@ -903,29 +853,6 @@
 # new customer/tile needs zero hand-translated SQL going forward.
 [functions."omni-scorecard-tiles"]
   timeout = 26
-
-# JDF Putaway Scorecard daily digest -- added 2026-08-11. Same
-# every-15-min tick + configurable notify_hour/notify_minute/notify_days
-# pattern as the other digests (facility='mad', dashboard_type=
-# 'jdf_putaway_scorecard' in prepick_notify_settings). Content date is
-# YESTERDAY (Central time) -- see lib/jdf-scorecard-digest-shared.cjs's
-# header for why this is a fixed one-day lookback rather than a lookahead.
-# Runs its own direct MotherDuck query (self-contained port convention,
-# same as weekly-labor-digest-shared.cjs) so it needs duckdb like the
-# other motherduck-*.cjs functions.
-[functions."jdf-scorecard-digest-run"]
-  schedule = "*/15 * * * *"
-  timeout = 26
-  external_node_modules = ["duckdb"]
-  included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
-
-# JDF Putaway Scorecard digest MANUAL TEST -- no schedule, so direct POST
-# works (same 403-avoidance pattern as every other *-digest-test.cjs in
-# this app -- see lib/jdf-scorecard-digest-shared.cjs).
-[functions."jdf-scorecard-digest-test"]
-  timeout = 26
-  external_node_modules = ["duckdb"]
-  included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
 
 # DPI Putaway Scorecard daily digest -- added 2026-08-25, sibling to the
 # JDF version above (F5+F8 scope, receipt-date-based second layer instead
