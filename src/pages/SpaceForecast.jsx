@@ -8,7 +8,7 @@ import {
 
 // /spaceforecast — per-facility capacity vs. projected footprint, next 12 months.
 // Not linked in TopNav (App.jsx NO_TOPNAV_ROUTES also hides the nav shell) — same
-// unlisted, no-gate posture as /dan and /lens.
+// unlisted, no-gate posture as /dan.
 //
 // This is NOT the Customers > Space Planning tab (current footprint, space_*
 // tables). It shares nothing with spacePlanning.js. Persistence lives in
