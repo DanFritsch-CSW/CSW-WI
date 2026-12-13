@@ -17,7 +17,7 @@
 // Each adapter supplies its own resolveOrderLines, buildOrderHeader, and
 // buildLinePayload; this file supplies the plumbing that calls them.
 
-const { getSmartUpToken, runMotherDuckQuery, isConfigured } = require('./dpi-monthly-shared.cjs')
+const { getSmartUpToken, runMotherDuckQuery, isConfigured } = require('./smartup-shared.cjs')
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || ''
 const SUPABASE_KEY =
@@ -121,7 +121,7 @@ async function postFrontDraft(conversationId, body) {
   }
 }
 
-// ── SmartUp API client (thin — reuses dpi-monthly-shared.cjs's token cache) ─
+// ── SmartUp API client (thin — reuses smartup-shared.cjs's token cache) ─
 
 async function smartUpPost(path, body) {
   const token = await getSmartUpToken()

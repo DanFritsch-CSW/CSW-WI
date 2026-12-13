@@ -16,14 +16,8 @@ const APP_MODE = import.meta.env.VITE_APP_MODE || 'csw'
 // pixels of, and none of its links are relevant inside Front anyway.
 // Added 2026-08-18 per Dan's request after seeing the plugin embedded live.
 //
-// /dpimonthly is also excluded — deliberately unlisted in TopNav and reached
-// only by knowing the exact URL (real Datex writes + real emails to school
-// districts; Dan wants it kept off normal nav until it's earned trust).
-// No password gate, per Dan 2026-09-05 — URL obscurity is the only barrier.
-//
-// /dan (added 2026-09-07) — Dan's private personal automations area. Same
-// posture as /dpimonthly: no password gate, no TopNav, reached only by
-// knowing the URL. First module: Madison footprint variance tracker.
+// /dan (added 2026-09-07) — Dan's private personal automations area: no
+// password gate, no TopNav, reached only by knowing the URL. First module: Madison footprint variance tracker.
 //
 // /lens (added 2026-10-08) — Customer Lens context editor + test bench. Same
 // unlisted, no-gate posture as /dan (Dan's call).
@@ -31,7 +25,7 @@ const APP_MODE = import.meta.env.VITE_APP_MODE || 'csw'
 // /spaceforecast (added 2026-10-10) — per-facility space forecast + what-if
 // planner. Same unlisted, no-gate, no-TopNav posture as /dan and /lens.
 // Separate from Customers > Space Planning (current footprint).
-const NO_TOPNAV_ROUTES = ['/scheduling/plugin', '/dpimonthly', '/dan', '/lens', '/spaceforecast']
+const NO_TOPNAV_ROUTES = ['/scheduling/plugin', '/dan', '/lens', '/spaceforecast']
 
 const LaborPlanning      = lazy(() => import('./pages/LaborPlanning.jsx'))
 const InventoryReport    = lazy(() => import('./pages/InventoryReport.jsx'))
@@ -48,7 +42,6 @@ const Hr                 = lazy(() => import('./pages/Hr.jsx'))
 const SchedulingTab      = lazy(() => import('./pages/SchedulingTab.jsx'))
 const SchedulingDashboard = lazy(() => import('./pages/scheduling/SchedulingDashboard.jsx'))
 const PluginView         = lazy(() => import('./pages/scheduling/PluginView.jsx'))
-const DpiMonthlyProcess  = lazy(() => import('./pages/DpiMonthlyProcess.jsx'))
 const Dan                = lazy(() => import('./pages/Dan.jsx'))
 const Lens               = lazy(() => import('./pages/Lens.jsx'))
 const SpaceForecast      = lazy(() => import('./pages/SpaceForecast.jsx'))
@@ -130,7 +123,6 @@ function AppShell() {
             <Route path="/scheduling"            element={<SchedulingTab />}     />
             <Route path="/scheduling/dashboard"  element={<SchedulingDashboard />} />
             <Route path="/scheduling/plugin"     element={<PluginView />}        />
-            <Route path="/dpimonthly"            element={<DpiMonthlyProcess />} />
             <Route path="/dan"                   element={<Dan />}                />
             <Route path="/lens"                  element={<Lens />}               />
             <Route path="/spaceforecast"         element={<SpaceForecast />}      />
