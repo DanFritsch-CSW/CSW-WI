@@ -18,6 +18,9 @@ exports.handler = async () => {
   const result = await runProjectDockDoorSync()
   if (result.error) {
     console.error('[project-dockdoor-sync-run] FAILED:', result.error)
+    // 500 (not 200) so a failed weekly rebuild shows up as a failed run instead
+    // of passing silently -- it failed every week Oct 19 - Dec 7 unnoticed.
+    return { statusCode: 500, body: JSON.stringify(result) }
   } else {
     console.log(`[project-dockdoor-sync-run] rebuilt ${result.synced} rows`)
   }
