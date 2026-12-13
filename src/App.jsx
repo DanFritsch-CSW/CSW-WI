@@ -17,7 +17,7 @@ const APP_MODE = import.meta.env.VITE_APP_MODE || 'csw'
 //
 // /spaceforecast (added 2026-10-10) — per-facility space forecast + what-if
 // planner. Unlisted, no-gate, no-TopNav.
-const NO_TOPNAV_ROUTES = ['/scheduling/plugin', '/spaceforecast']
+const NO_TOPNAV_ROUTES = ['/scheduling/plugin', '/spaceforecast', '/spaceforecast/racks']
 
 const LaborPlanning      = lazy(() => import('./pages/LaborPlanning.jsx'))
 const Customers          = lazy(() => import('./pages/Customers.jsx'))
@@ -31,6 +31,7 @@ const SchedulingTab      = lazy(() => import('./pages/SchedulingTab.jsx'))
 const SchedulingDashboard = lazy(() => import('./pages/scheduling/SchedulingDashboard.jsx'))
 const PluginView         = lazy(() => import('./pages/scheduling/PluginView.jsx'))
 const SpaceForecast      = lazy(() => import('./pages/SpaceForecast.jsx'))
+const SpaceRacks         = lazy(() => import('./pages/SpaceRacks.jsx'))
 
 function PageLoading() {
   return (
@@ -106,6 +107,7 @@ function AppShell() {
             <Route path="/scheduling/dashboard"  element={<SchedulingDashboard />} />
             <Route path="/scheduling/plugin"     element={<PluginView />}        />
             <Route path="/spaceforecast"         element={<SpaceForecast />}      />
+            <Route path="/spaceforecast/racks"   element={<SpaceRacks />}        />
           </Routes>
         </Suspense>
       </PageErrorBoundary>
