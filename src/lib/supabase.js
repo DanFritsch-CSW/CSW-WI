@@ -709,42 +709,6 @@ export async function fetchAllFacilitiesSettings() {
   return defaults
 }
 
-export async function fetchEstDrops(facilityId, planDate) {
-  if (!supabase) return {}
-  const { data, error } = await supabase
-    .from('hourly_drops_forecast')
-    .select('hour, est_drops')
-    .eq('facility', facilityId)
-    .eq('plan_date', planDate)
-  if (error || !data) return {}
-  return Object.fromEntries(data.map(r => [r.hour, r.est_drops]))
-}
-
-export async function upsertEstDrops(facilityId, planDate, hourlyValues) {
-  if (!supabase) return
-  const rows = hourlyValues.map(({ h, est }) => ({
-    facility:  facilityId,
-    plan_date: planDate,
-    hour:      h,
-    est_drops: est ?? 0,
-  }))
-  const { error } = await supabase
-    .from('hourly_drops_forecast')
-    .upsert(rows, { onConflict: 'facility,plan_date,hour' })
-  if (error) console.error('upsertEstDrops:', error)
-}
-
-export async function fetchProjectDrops(facilityId, planDate) {
-  if (!supabase) return {}
-  const { data, error } = await supabase
-    .from('project_drops_forecast')
-    .select('project_name, est_drops')
-    .eq('facility', facilityId)
-    .eq('plan_date', planDate)
-  if (error || !data) return {}
-  return Object.fromEntries(data.map(r => [r.project_name, r.est_drops]))
-}
-
 export async function upsertProjectDrops(facilityId, planDate, rows) {
   if (!supabase) return
   const records = rows.map(({ project_name, est_drops }) => ({

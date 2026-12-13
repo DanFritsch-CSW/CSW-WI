@@ -32,8 +32,7 @@ import { PALERMOS_LOGO } from '../lib/palermos-logo.js'
 // src/components/customers/RevisionsTab.jsx, src/lib/revisions.js,
 // netlify/functions/revision-sync.cjs, netlify.toml entry) removed
 // 2026-10-26 — the feature and its csw-kb-assistant Supabase source are
-// both obsolete. revision_conversations / revision_comments tables in
-// Supabase were intentionally left in place (not part of this cleanup).
+// both obsolete. The revision_* tables were dropped 2026-12-12.
 //
 // EXP Check (Pretzilla) tab added 2026-08-02, per Front conversation
 // cnv_186hmlg4 (Pretzilla Lots and Expiration Dates) — Julian/manufacture
