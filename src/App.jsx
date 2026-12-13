@@ -30,7 +30,6 @@ const OrderCreator       = lazy(() => import('./pages/OrderCreator.jsx'))
 const Analytics          = lazy(() => import('./pages/Analytics.jsx'))
 const Settings           = lazy(() => import('./pages/Settings.jsx'))
 const PalermosStandalone = lazy(() => import('./pages/PalermosStandalone.jsx'))
-const DvrTracker         = lazy(() => import('./pages/DvrTracker.jsx'))
 const Manager            = lazy(() => import('./pages/Manager.jsx'))
 const SchedulingTab      = lazy(() => import('./pages/SchedulingTab.jsx'))
 const SchedulingDashboard = lazy(() => import('./pages/scheduling/SchedulingDashboard.jsx'))
@@ -107,7 +106,6 @@ function AppShell() {
             <Route path="/orders"               element={<OrderCreator />}      />
             <Route path="/analytics"            element={<Analytics />}         />
             <Route path="/settings"             element={<Settings />}          />
-            <Route path="/dvr"                  element={<DvrTracker />}        />
             <Route path="/manager"              element={<ManagerPasswordGate><Manager /></ManagerPasswordGate>} />
             <Route path="/scheduling"            element={<SchedulingTab />}     />
             <Route path="/scheduling/dashboard"  element={<SchedulingDashboard />} />

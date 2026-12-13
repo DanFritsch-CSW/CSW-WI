@@ -8,8 +8,6 @@ const links = [
   { to: '/employee-onboarding', label: 'Employee Onboarding'},
   { to: '/scheduling',          label: 'Scheduling'          },
   { to: '/manager',             label: 'Manager'            },
-  // DVR Tracker suppressed — pending LoadProof Zapier API activation
-  // Re-enable by adding: { to: '/dvr', label: 'DVR Tracker' }
   { to: '/settings',            label: 'Settings'           },
 ]
 
