@@ -15,13 +15,9 @@ const APP_MODE = import.meta.env.VITE_APP_MODE || 'csw'
 // pixels of, and none of its links are relevant inside Front anyway.
 // Added 2026-08-18 per Dan's request after seeing the plugin embedded live.
 //
-// /dan (added 2026-09-07) — Dan's private personal automations area: no
-// password gate, no TopNav, reached only by knowing the URL. First module: Madison footprint variance tracker.
-//
 // /spaceforecast (added 2026-10-10) — per-facility space forecast + what-if
-// planner. Same unlisted, no-gate, no-TopNav posture as /dan.
-// Separate from Customers > Space Planning (current footprint).
-const NO_TOPNAV_ROUTES = ['/scheduling/plugin', '/dan', '/spaceforecast']
+// planner. Unlisted, no-gate, no-TopNav.
+const NO_TOPNAV_ROUTES = ['/scheduling/plugin', '/spaceforecast']
 
 const LaborPlanning      = lazy(() => import('./pages/LaborPlanning.jsx'))
 const Customers          = lazy(() => import('./pages/Customers.jsx'))
@@ -34,7 +30,6 @@ const Manager            = lazy(() => import('./pages/Manager.jsx'))
 const SchedulingTab      = lazy(() => import('./pages/SchedulingTab.jsx'))
 const SchedulingDashboard = lazy(() => import('./pages/scheduling/SchedulingDashboard.jsx'))
 const PluginView         = lazy(() => import('./pages/scheduling/PluginView.jsx'))
-const Dan                = lazy(() => import('./pages/Dan.jsx'))
 const SpaceForecast      = lazy(() => import('./pages/SpaceForecast.jsx'))
 
 function PageLoading() {
@@ -110,7 +105,6 @@ function AppShell() {
             <Route path="/scheduling"            element={<SchedulingTab />}     />
             <Route path="/scheduling/dashboard"  element={<SchedulingDashboard />} />
             <Route path="/scheduling/plugin"     element={<PluginView />}        />
-            <Route path="/dan"                   element={<Dan />}                />
             <Route path="/spaceforecast"         element={<SpaceForecast />}      />
           </Routes>
         </Suspense>
