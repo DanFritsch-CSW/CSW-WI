@@ -7,8 +7,8 @@ import {
 
 // /lens — Customer Lens context editor + test bench. Not linked in TopNav
 // (App.jsx's NO_TOPNAV_ROUTES also hides the nav shell here) — reached only by
-// knowing the URL, same "URL obscurity is the only barrier" posture as /dan and
-// /dpimonthly (Dan, 2026-10-08). NOTE: person notes and contract terms live in
+// knowing the URL, same "URL obscurity is the only barrier" posture as /dan
+// (Dan, 2026-10-08). NOTE: person notes and contract terms live in
 // lens_context, which uses the app's open anon RLS pattern — keep notes factual.
 //
 // Layers: GLOBAL (one record) + FACILITY (site constraints, shared by every

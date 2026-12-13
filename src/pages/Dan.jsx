@@ -6,7 +6,7 @@ import { fetchNotifySettings, upsertNotifySettings, triggerDigestTest } from '..
 // /dan — Dan's private area for personal automations/dashboards. Not linked
 // in TopNav (App.jsx's NO_TOPNAV_ROUTES also hides the nav shell on this
 // route) — reached only by knowing the URL, same "URL obscurity is the only
-// barrier" posture as /dpimonthly (Dan, 2026-09-05). Add a real password
+// barrier" posture (Dan, 2026-09-05). Add a real password
 // gate later if this needs to be locked down further.
 //
 // First module: Active LPs by customer/project vs. a manually-set Projected
