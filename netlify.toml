@@ -416,16 +416,6 @@
   external_node_modules = ["@napi-rs/canvas", "dejavu-fonts-ttf"]
   included_files = ["node_modules/@napi-rs/canvas/**", "node_modules/@napi-rs/canvas-linux-x64-gnu/**", "node_modules/dejavu-fonts-ttf/**"]
 
-# WR Secondary Replenishments PDF generator -- discovered 2026-08-06 during
-# the ENOSPC fix: was being bundled by Netlify's directory scan (every
-# .cjs in netlify/functions/ gets bundled regardless of a netlify.toml
-# entry) but had NO scoped block at all, meaning it was silently relying
-# on the global (now-removed) native-module settings. Given its own block
-# now so it isn't left broken by the fix that removed those globally.
-[functions."wr-secondary-repl-pdf"]
-  external_node_modules = ["@napi-rs/canvas", "dejavu-fonts-ttf"]
-  included_files = ["node_modules/@napi-rs/canvas/**", "node_modules/@napi-rs/canvas-linux-x64-gnu/**", "node_modules/dejavu-fonts-ttf/**"]
-
 [functions."fefo-digest-run"]
   schedule = "*/15 * * * *"
   timeout = 26
@@ -483,11 +473,6 @@
 # separate schedule/toggle for Dock Counts. That function file is left in
 # place (no file-delete tool) but is now dead/unregistered.
 [functions."motherduck-dock-counts"]
-  timeout = 26
-  external_node_modules = ["duckdb"]
-  included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
-
-[functions."wr-secondary-repl"]
   timeout = 26
   external_node_modules = ["duckdb"]
   included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
@@ -588,16 +573,6 @@
   timeout = 26
   external_node_modules = ["duckdb"]
   included_files = ["node_modules/duckdb/**", "node_modules/@mapbox/node-pre-gyp/**", "node_modules/node-addon-api/**"]
-
-[functions."wr-secondary-repl-digest-run"]
-  schedule = "*/15 * * * *"
-  timeout = 26
-
-# WR Secondary Replenishments digest MANUAL TEST -- added 2026-07-31, same
-# reason and pattern as above (fixes 403 -- see
-# lib/wr-secondary-repl-digest-shared.cjs).
-[functions."wr-secondary-repl-digest-test"]
-  timeout = 26
 
 [functions."cmm-outbound-draft-create"]
   schedule = "*/15 * * * *"
