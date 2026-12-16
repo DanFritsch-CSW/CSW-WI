@@ -433,7 +433,15 @@ export function lineVerdict(line) {
   if (rem && !rem.dateUnknown && rem.lps > 0 && remKDay != null && remKDay < oldKDay) {
     if (rem.hold) return 'hold'
     if (rem.transferSelect) return 'transfer'
-    if (rem.locationBlocked) return 'blocked'
+    // 'blocked' (non-allocatable location — receiving/staging/dock/door/
+    // etc, see classifyLocations in fefo-orders.cjs) removed as a
+    // separate "correctly skipped" verdict 2026-12-16 per Dean Dioguardi
+    // (Front cnv_1bsg2ihg): an older pallet sitting unallocated in
+    // receiving is a real rotation risk, not an excused state, so it now
+    // counts as a violation like any other older on-hand stock. rem's
+    // locationBlocked/location fields are still populated and still drive
+    // the ` at <location>` suffix in verdictCopy below — only the
+    // verdict this used to force is removed.
     return 'violation'
   }
   return 'clean'
