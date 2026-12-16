@@ -202,7 +202,12 @@ function lineVerdict(line) {
   if (rem && !rem.dateUnknown && rem.lps > 0 && remKDay != null && remKDay < oldKDay) {
     if (rem.hold) return 'hold'
     if (rem.transferSelect) return 'transfer'
-    if (rem.locationBlocked) return 'blocked'
+    // 'blocked' (non-allocatable location — receiving/staging/dock/door/
+    // etc) removed as a separate "correctly skipped" verdict 2026-12-16
+    // per Dean Dioguardi (Front cnv_1bsg2ihg): mirrors the same change in
+    // src/lib/fefo.js's lineVerdict — see that file for the full writeup.
+    // An older pallet sitting unallocated in receiving now counts as a
+    // violation, same as any other older on-hand stock.
     return 'violation'
   }
   return 'clean'
