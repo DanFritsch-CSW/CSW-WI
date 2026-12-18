@@ -7,9 +7,14 @@
 // — one Front conversation per customer, aggregating all of that
 // customer's projects into a single digest, same granularity as the tab
 // itself defaults to. facility='all' on the settings row (same convention
-// already used by dvr-digest-run.cjs for its own cross-facility digest),
-// since a customer here genuinely spans multiple facilities (Pretzilla:
-// ken/cal/mad; Bernatello's: mad/wr) and doesn't map to one.
+// already used by dvr-digest-run.cjs for its own cross-facility digest).
+// Bernatello's genuinely spans multiple facilities (mad/wr) and doesn't
+// map to one. Pretzilla was the same (ken/cal/mad) until 2026-12-18,
+// when Dan scoped it to Kenosha only (Front cnv_186hmlg4) -- its
+// projectIds in motherduck-exp-check.cjs now cover Kenosha alone, so in
+// practice this customer's digest is single-facility, but the settings
+// row stays facility='all' since the convention is per-customer, not
+// per-facility.
 //
 // WHY THIS FILE IS SPLIT FROM THE -run/-test ENTRYPOINTS: same reason as
 // every other digest on this project (see fefo-digest-shared.cjs's header

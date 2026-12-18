@@ -112,7 +112,14 @@ const duckdb = require('duckdb');
 const CUSTOMERS = {
   pretzilla: {
     label: 'Pretzilla',
-    projectIds: [230, 342, 28, 145, 297, 336],
+    // Kenosha only (2026-12-18, Dan's ask via Front cnv_186hmlg4) --
+    // previously all 6 Pretzilla projects (Kenosha/Caledonia/Madison).
+    // Caledonia (28, 145) and Madison (297, 336) are deliberately left
+    // out of scope now, not just unused -- PROJECT_FACILITY/PROJECT_NAME
+    // below still carry those ids for display/lookup purposes elsewhere,
+    // but this check no longer runs against them at all, in the tab or
+    // the nightly digest.
+    projectIds: [230, 342],
     // 5-digit YYDDD, optional trailing "A" (relabeled) stripped before decode
     julian: { totalDigits: 5, yearDigits: 2, yearBase: 2000, allowTrailingA: true },
   },
