@@ -68,6 +68,8 @@
 // released (last_sent_date set back to null) so the next tick can retry
 // today instead of silently going quiet until tomorrow.
 
+const { addFollowersResilient } = require('./front-followers.cjs')
+
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL
 const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY
 const FRONT_TOKEN = process.env.FRONT_API_TOKEN
@@ -162,18 +164,6 @@ function conversationIdFromMessageResponse(msg) {
   return m ? m[1] : null
 }
 
-// Same call as cmm-outbound-draft-shared.cjs's frontAddFollowers -- adds
-// internal teammates as conversation followers without putting them in
-// TO/CC (so they see the thread, not a copy of the email itself).
-async function frontAddFollowers(conversationId, teammateIds) {
-  const res = await fetch(`https://api2.frontapp.com/conversations/${conversationId}/followers`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${FRONT_TOKEN}`, 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ teammate_ids: teammateIds }),
-  })
-  if (!res.ok) { const t = await res.text(); throw Object.assign(new Error('Front add-followers failed'), { detail: t }) }
-}
-
 async function runDigest({ isManualTest }) {
   if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error('Supabase env not configured')
   if (!FRONT_TOKEN) throw new Error('FRONT_API_TOKEN not set')
@@ -258,10 +248,9 @@ async function runDigest({ isManualTest }) {
   }
   const conversationId = conversationIdFromMessageResponse(sent)
 
-  if (conversationId && discussionTeammateIds.length) {
-    await frontAddFollowers(conversationId, discussionTeammateIds)
-  }
-
+  // Record the conversation BEFORE touching followers (fixed 2026-12-18):
+  // this used to come after, so any follower failure threw past it and left
+  // last_conversation_id stuck on the 11/11 thread.
   if (!isManualTest) {
     // last_sent_date is already claimed above; just record the
     // conversation and reset the hourly ping's "already pinged" gate for
@@ -271,9 +260,15 @@ async function runDigest({ isManualTest }) {
     })
   }
 
+  // Never throws -- one bad teammate_id can no longer drop everyone (see
+  // lib/front-followers.cjs). Failures are logged and returned below.
+  const followers = await addFollowersResilient(conversationId, discussionTeammateIds, 'cmm-empty-trailer')
+
   return {
     ok: true, date, subject, conversationId, messageId: sent?.id,
-    toCount: to.length, ccCount: cc.length, followerCount: discussionTeammateIds.length,
+    toCount: to.length, ccCount: cc.length,
+    followerCount: discussionTeammateIds.length,
+    followersAdded: followers.added.length, followerFailures: followers.failed,
     channelId: settings.from_channel_id || DEFAULT_FRONT_CHANNEL_ID,
   }
 }

@@ -48,6 +48,8 @@
 // overlapping invocations can win it; the rest bail before calling Front.
 // A failed send releases the claim so the next tick can retry today.
 
+const { addFollowersResilient } = require('./front-followers.cjs')
+
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL
 const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY
 const FRONT_TOKEN = process.env.FRONT_API_TOKEN
@@ -147,18 +149,6 @@ function conversationIdFromMessageResponse(msg) {
   return m ? m[1] : null
 }
 
-// Same call as cmm-empty-trailer-email-shared.cjs's frontAddFollowers --
-// adds internal teammates as conversation followers without putting them in
-// TO/CC (so they see the thread, not a copy of the email itself).
-async function frontAddFollowers(conversationId, teammateIds) {
-  const res = await fetch(`https://api2.frontapp.com/conversations/${conversationId}/followers`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${FRONT_TOKEN}`, 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ teammate_ids: teammateIds }),
-  })
-  if (!res.ok) { const t = await res.text(); throw Object.assign(new Error('Front add-followers failed'), { detail: t }) }
-}
-
 async function runDigest({ isManualTest }) {
   if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error('Supabase env not configured')
   if (!FRONT_TOKEN) throw new Error('FRONT_API_TOKEN not set')
@@ -243,10 +233,6 @@ async function runDigest({ isManualTest }) {
   }
   const conversationId = conversationIdFromMessageResponse(sent)
 
-  if (conversationId && discussionTeammateIds.length) {
-    await frontAddFollowers(conversationId, discussionTeammateIds)
-  }
-
   if (!isManualTest) {
     // last_sent_date is already claimed above; just record the
     // conversation (reference/debugging only -- nothing else reads it back).
@@ -255,9 +241,14 @@ async function runDigest({ isManualTest }) {
     })
   }
 
+  // Never throws (fixed 2026-12-18) -- see lib/front-followers.cjs.
+  const followers = await addFollowersResilient(conversationId, discussionTeammateIds, 'jdf-daily-comms')
+
   return {
     ok: true, date, subject, conversationId, messageId: sent?.id,
-    toCount: to.length, ccCount: cc.length, followerCount: discussionTeammateIds.length,
+    toCount: to.length, ccCount: cc.length,
+    followerCount: discussionTeammateIds.length,
+    followersAdded: followers.added.length, followerFailures: followers.failed,
     channelId: settings.from_channel_id || DEFAULT_FRONT_CHANNEL_ID,
   }
 }

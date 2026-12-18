@@ -24,13 +24,9 @@
 //      triggerFrontChannelsSync from cmmOutbound.js directly; that sync
 //      is channel-agnostic, not CMM-Outbound-specific.
 //
-// Hourly ping (added 2026-10-16) — triggerCmmEmptyTrailerPingTest() below
-// hits the sibling cmm-empty-trailer-ping-test.cjs. There's no save/
-// settings function for the ping itself: it has no fields of its own in
-// this UI, it just reuses the Auto-send daily checkbox above (same
-// `active` column) as its own on/off switch. See
-// netlify/functions/lib/cmm-empty-trailer-ping-shared.cjs for the full
-// design writeup.
+// Hourly ping: disabled 2026-11-20 and its UI removed 2026-12-18 — see the
+// note on cmm-empty-trailer-ping-run in netlify.toml. last_conversation_id /
+// last_ping_at are still written/read by the backend but no longer shown.
 
 import { supabase } from './supabase.js'
 
@@ -169,17 +165,6 @@ export async function saveCmmEmptyTrailerDiscussionRecipients(chosenTeammates) {
 
 export async function triggerCmmEmptyTrailerTest() {
   const res = await fetch('/.netlify/functions/cmm-empty-trailer-email-test', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({}),
-  })
-  const json = await res.json().catch(() => null)
-  if (!res.ok) throw new Error(json?.error || `HTTP ${res.status}`)
-  return json
-}
-
-export async function triggerCmmEmptyTrailerPingTest() {
-  const res = await fetch('/.netlify/functions/cmm-empty-trailer-ping-test', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({}),

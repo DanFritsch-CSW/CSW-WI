@@ -74,6 +74,8 @@
 // chain-versioned order rows. extractOrderNumbers also extended to allow
 // a trailing single uppercase letter (e.g. "5421184I").
 
+const { addFollowersResilient } = require('./front-followers.cjs')
+
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL
 const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY
 const FRONT_TOKEN = process.env.FRONT_API_TOKEN
@@ -352,15 +354,6 @@ function conversationIdFromDraftResponse(draft) {
   return m ? m[1] : null
 }
 
-async function frontAddFollowers(conversationId, teammateIds) {
-  const res = await fetch(`https://api2.frontapp.com/conversations/${conversationId}/followers`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${FRONT_TOKEN}`, 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ teammate_ids: teammateIds }),
-  })
-  if (!res.ok) { const t = await res.text(); throw Object.assign(new Error('Front add-followers failed'), { detail: t }) }
-}
-
 async function frontPostComment(conversationId, body, authorId) {
   const res = await fetch(`https://api2.frontapp.com/conversations/${conversationId}/comments`, {
     method: 'POST',
@@ -429,9 +422,10 @@ async function runDigest({ isManualTest, reportKey }) {
   const draft = await frontCreateDraft({ authorId: settings.author_teammate_id, to, cc, subject, body: html, channelId: settings.from_channel_id })
   const conversationId = conversationIdFromDraftResponse(draft)
 
-  if (conversationId && discussionTeammateIds.length) {
-    await frontAddFollowers(conversationId, discussionTeammateIds)
-  }
+  // Never throws (fixed 2026-12-18) -- a bad teammate_id used to throw here,
+  // AFTER the draft was created but BEFORE last_sent_date was written, which
+  // could leave a duplicate draft on the next tick. See lib/front-followers.cjs.
+  const followers = await addFollowersResilient(conversationId, discussionTeammateIds, 'shortage-report')
   if (conversationId && settings.discussion_comment) {
     await frontPostComment(conversationId, settings.discussion_comment, settings.author_teammate_id)
   }
@@ -446,6 +440,7 @@ async function runDigest({ isManualTest, reportKey }) {
     shortCount: materials.filter(m => m.short < 0).length,
     orderCount, toCount: to.length, ccCount: cc.length,
     followerCount: discussionTeammateIds.length,
+    followersAdded: followers.added.length, followerFailures: followers.failed,
     channelId: settings.from_channel_id || DEFAULT_FRONT_CHANNEL_ID,
   }
 }
